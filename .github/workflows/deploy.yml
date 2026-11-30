@@ -25,3 +25,23 @@ jobs:
 
       - name: Tests chalao
         run: npm test
+  deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: self-hosted
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Dependencies install karo
+        run: npm ci --omit=dev
+
+      - name: App start ya restart karo
+        run: |
+          pm2 restart my-app || pm2 start src/server.js --name my-app
+          pm2 save
+        env:
+          RUNNER_TRACKING_ID: ""
+
+      - name: Health check
+        run: curl --fail --retry 5 --retry-delay 2 --retry-connrefused http://localhost:3000/health
