@@ -1,44 +1,27 @@
-name: Node.js CI/CD to AWS EC2
+name: CI
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
-  # Job 1: Continuous Integration (Test)
   test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: checkout code
-      - uses: actions/checkout@v4
+      - name: Code download karo
+        uses: actions/checkout@v7
 
-      - name: setup node js
-      - uses: actions/setup-node@v4
+      - name: Node.js install karo
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
-          cache: "npm"
+          node-version: 24
+          cache: npm
 
-      - name: install dependecies
-      - run: npm install
+      - name: Dependencies install karo
+        run: npm ci
 
-      - name: run unit tests
-      - run: npm test
-
-  # Job 2: Continuous Deployment (Deploy only if tests pass)
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to AWS EC2 via SSH
-      - uses: appleboy/ssh-action@v1.2.0
-      - with:
-        host: ${{ secrets.EC2_HOST }}
-        username: ${{ secrets.EC2_USER }}
-        key: ${{ secrets.EC2_KEY }}
-        port: ${{ secrets.EC2_PORT }}
-        script: |
-          cd ~node ci-cd-pipeline
-          git pull origin main
-          npm ci --omit=dev
-          pm2 restart node-app
+      - name: Tests chalao
+        run: npm test
